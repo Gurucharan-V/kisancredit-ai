@@ -19,15 +19,15 @@ import {
 } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { formatInr } from "@/lib/creditEngine";
-import {
-  getRequiredDetailsHint,
-  verifyDocumentPhoto,
-} from "@/lib/documentVerifier";
+import { verifyDocumentPhoto } from "@/lib/documentVerifier";
 import {
   LANGUAGES,
   LocaleCode,
   TRANSLATIONS,
   buildVoiceSummary,
+  getTranslatedAction,
+  getTranslatedCategory,
+  getTranslatedRequiredHint,
 } from "@/lib/i18n";
 import { ScoreGauge } from "@/components/ScoreGauge";
 
@@ -161,7 +161,16 @@ export function FarmerCompanionView({
       isApproved,
       maxEligibleLoanInr,
       pointsNeeded,
-      remainingActions.map((a) => a.title)
+      remainingActions.map(
+        (a) =>
+          getTranslatedAction(
+            locale,
+            farmer.id,
+            a.id,
+            a.title,
+            a.description
+          ).title
+      )
     );
 
     const langConfig = LANGUAGES.find((l) => l.code === locale);
@@ -241,6 +250,7 @@ export function FarmerCompanionView({
               score={liveScore}
               threshold={farmer.approvalThreshold}
               isApproved={isApproved}
+              locale={locale}
             />
 
             <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#DDD7CA] pt-4">
@@ -351,10 +361,10 @@ export function FarmerCompanionView({
           <div>
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
               <User className="h-3.5 w-3.5 text-[#1B3B2B]" />
-              <span>Farmer Personal &amp; Landholding Dossier</span>
+              <span>{t.dossierEyebrow}</span>
             </div>
             <h3 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
-              Identity, Total Land Area &amp; Cultivated Crops
+              {t.dossierTitle}
             </h3>
           </div>
           <span className="rounded-lg border border-[#DDD7CA] bg-[#F7F4EE] px-3 py-1 font-mono text-xs text-[#1B3B2B] tabular-nums">
@@ -366,31 +376,31 @@ export function FarmerCompanionView({
           <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
               <User className="h-3.5 w-3.5 text-[#1B3B2B]" />
-              <span>Personal &amp; Household</span>
+              <span>{t.personalHouseholdTitle}</span>
             </div>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Full Name</dt>
+                <dt className="text-[#466153]">{t.fullNameLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.name}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Age / Household</dt>
+                <dt className="text-[#466153]">{t.ageHouseholdLabel}</dt>
                 <dd className="font-mono text-[#1B3B2B] tabular-nums">
-                  {farmer.age} yrs · {farmer.householdMembers} members
+                  {farmer.age} {t.yearsUnit} · {farmer.householdMembers} {t.membersUnit}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Registered Mobile</dt>
+                <dt className="text-[#466153]">{t.mobileLabel}</dt>
                 <dd className="font-mono text-[#1B3B2B] tabular-nums">{farmer.phoneMasked}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Village / District</dt>
+                <dt className="text-[#466153]">{t.villageDistrictLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">
                   {farmer.village}, {farmer.district}, {farmer.state}
                 </dd>
               </div>
               <div className="flex justify-between gap-2 pt-1 border-t border-[#DDD7CA]">
-                <dt className="text-[#466153]">FPO / Co-op</dt>
+                <dt className="text-[#466153]">{t.fpoLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.fpoName}</dd>
               </div>
             </dl>
@@ -399,29 +409,29 @@ export function FarmerCompanionView({
           <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
               <Map className="h-3.5 w-3.5 text-[#D4A33A]" />
-              <span>Total Land &amp; Soil Record</span>
+              <span>{t.landSoilTitle}</span>
             </div>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Total Land Area</dt>
+                <dt className="text-[#466153]">{t.totalLandLabel}</dt>
                 <dd className="font-mono font-semibold text-[#1B3B2B] tabular-nums">
-                  {farmer.acreage} Acres ({(farmer.acreage * 0.4047).toFixed(2)} Ha)
+                  {farmer.acreage} {t.acresUnit} ({(farmer.acreage * 0.4047).toFixed(2)} {t.haUnit})
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Land Record No.</dt>
+                <dt className="text-[#466153]">{t.landRecordLabel}</dt>
                 <dd className="font-mono text-[#1B3B2B] text-right">{farmer.landRecordNo}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Ownership</dt>
+                <dt className="text-[#466153]">{t.ownershipLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.ownershipType}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Soil Classification</dt>
+                <dt className="text-[#466153]">{t.soilLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.soilType}</dd>
               </div>
               <div className="flex justify-between gap-2 pt-1 border-t border-[#DDD7CA]">
-                <dt className="text-[#466153]">Irrigation</dt>
+                <dt className="text-[#466153]">{t.irrigationLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.irrigationType}</dd>
               </div>
             </dl>
@@ -430,25 +440,25 @@ export function FarmerCompanionView({
           <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
               <Wheat className="h-3.5 w-3.5 text-[#C85A32]" />
-              <span>Crops Cultivated &amp; Output</span>
+              <span>{t.cropsOutputTitle}</span>
             </div>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Primary Crop</dt>
+                <dt className="text-[#466153]">{t.primaryCropLabel}</dt>
                 <dd className="font-medium text-[#1B3B2B] text-right">{farmer.crop}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Cropping Season</dt>
+                <dt className="text-[#466153]">{t.seasonLabel}</dt>
                 <dd className="font-mono text-[#1B3B2B]">{farmer.season}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#466153]">Annual Farm Income</dt>
+                <dt className="text-[#466153]">{t.annualIncomeLabel}</dt>
                 <dd className="font-mono font-semibold text-[#1B3B2B] tabular-nums">
                   {formatInr(farmer.avgAnnualIncomeInr)}
                 </dd>
               </div>
               <div className="pt-1 border-t border-[#DDD7CA]">
-                <dt className="text-[#466153] mb-1.5">All Cultivated Crops</dt>
+                <dt className="text-[#466153] mb-1.5">{t.allCropsLabel}</dt>
                 <dd className="flex flex-wrap gap-1.5">
                   {farmer.cultivatedCrops.map((cropName) => (
                     <span
@@ -478,7 +488,7 @@ export function FarmerCompanionView({
             <p className="mt-0.5 text-sm text-[#466153]">{t.pathToYesSubtitle}</p>
           </div>
           <span className="rounded-lg border border-[#DDD7CA] bg-[#F7F4EE] px-3 py-1.5 font-mono text-xs text-[#1B3B2B] tabular-nums">
-            {completedCount} / {farmer.pathToYesActions.length} Verified
+            {completedCount} / {farmer.pathToYesActions.length} {t.verifiedCountSuffix}
           </span>
         </div>
 
@@ -488,7 +498,15 @@ export function FarmerCompanionView({
             const verified = Boolean(proof);
             const isScanning = scanningActionId === action.id;
             const rejection = rejectionByAction[action.id];
-            const requiredHint = getRequiredDetailsHint(action.category);
+            const requiredHint = getTranslatedRequiredHint(locale, action.category);
+            const translatedCategory = getTranslatedCategory(locale, action.category);
+            const localizedAction = getTranslatedAction(
+              locale,
+              farmer.id,
+              action.id,
+              action.title,
+              action.description
+            );
 
             return (
               <div
@@ -504,7 +522,7 @@ export function FarmerCompanionView({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <span className="rounded border border-[#DDD7CA] bg-[#FBF9F5] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#466153]">
-                      {action.category}
+                      {translatedCategory}
                     </span>
                     {verified && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#1B3B2B] px-2 py-0.5 font-mono text-[10px] font-medium text-[#F7F4EE]">
@@ -515,25 +533,27 @@ export function FarmerCompanionView({
                   </div>
 
                   <h4 className="mt-3 font-serif text-lg font-semibold text-[#1B3B2B] leading-snug">
-                    {action.title}
+                    {localizedAction.title}
                   </h4>
                   <p className="mt-1.5 text-xs text-[#466153] leading-relaxed">
-                    {action.description}
+                    {localizedAction.description}
                   </p>
                   <p className="mt-2 rounded border border-[#DDD7CA] bg-[#FBF9F5] px-2.5 py-1.5 font-mono text-[10px] text-[#466153]">
-                    Required: {requiredHint}
+                    {t.requiredPrefix} {requiredHint}
                   </p>
                 </div>
 
                 <div className="mt-4 space-y-3 border-t border-[#DDD7CA] pt-3">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
                     <span className="rounded bg-[#1B3B2B] px-2 py-0.5 font-medium text-[#F7F4EE]">
-                      +{action.impactPts} pts
+                      +{action.impactPts} {t.ptsLabel}
                     </span>
                     <span className="rounded border border-[#D4A33A]/50 bg-[#FBF3DF] px-2 py-0.5 text-[#8B6413]">
-                      +{formatInr(action.loanBoostInr)} limit
+                      +{formatInr(action.loanBoostInr)} {t.limitLabel}
                     </span>
-                    <span className="text-[#466153]">+{action.trustBoostPct}% trust</span>
+                    <span className="text-[#466153]">
+                      +{action.trustBoostPct}% {t.trustLabel}
+                    </span>
                   </div>
 
                   {rejection && !proof && (
@@ -582,7 +602,7 @@ export function FarmerCompanionView({
                       {isScanning ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin text-[#1B3B2B]" />
-                          <span>Scanning paper & details...</span>
+                          <span>{t.scanningDoc}</span>
                         </>
                       ) : (
                         <>

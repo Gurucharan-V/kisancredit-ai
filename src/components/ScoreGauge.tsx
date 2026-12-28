@@ -1,12 +1,21 @@
 "use client";
 
+import { LocaleCode, TRANSLATIONS } from "@/lib/i18n";
+
 interface ScoreGaugeProps {
   score: number;
   threshold: number;
   isApproved: boolean;
+  locale?: LocaleCode;
 }
 
-export function ScoreGauge({ score, threshold, isApproved }: ScoreGaugeProps) {
+export function ScoreGauge({
+  score,
+  threshold,
+  isApproved,
+  locale = "en",
+}: ScoreGaugeProps) {
+  const t = TRANSLATIONS[locale];
   const min = 300;
   const max = 900;
   const clamped = Math.max(min, Math.min(max, score));
@@ -60,7 +69,7 @@ export function ScoreGauge({ score, threshold, isApproved }: ScoreGaugeProps) {
 
         <div className="absolute inset-x-0 bottom-1 flex flex-col items-center">
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#466153]">
-            Agri-Credit Score
+            {t.agriCreditScore}
           </span>
           <span className="font-serif text-5xl font-semibold tracking-tight text-[#1B3B2B] tabular-nums leading-none mt-1">
             {score}
@@ -81,10 +90,10 @@ export function ScoreGauge({ score, threshold, isApproved }: ScoreGaugeProps) {
               isApproved ? "bg-[#D4A33A]" : "bg-[#C85A32]"
             }`}
           />
-          {isApproved ? "Approved" : "Review / Rejected"}
+          {isApproved ? t.approved : t.reviewRejected}
         </span>
         <span className="font-mono text-[11px] text-[#466153] tabular-nums">
-          Min {threshold} · Max 900
+          {t.minLabel} {threshold} · {t.maxLabel} 900
         </span>
       </div>
     </div>
