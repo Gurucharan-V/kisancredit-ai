@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --parchment: #F7F4EE;
+  --parchment-elevated: #FBF9F5;
+  --parchment-inset: #EFEAE0;
+  --loam: #1B3B2B;
+  --loam-muted: #466153;
+  --terracotta: #C85A32;
+  --terracotta-soft: #F7E8E1;
+  --gold: #D4A33A;
+  --gold-soft: #FBF3DF;
+  --stone: #DDD7CA;
+  --stone-strong: #C5BDB0;
+}
+
+@theme inline {
+  --color-parchment: var(--parchment);
+  --color-parchment-elevated: var(--parchment-elevated);
+  --color-parchment-inset: var(--parchment-inset);
+  --color-loam: var(--loam);
+  --color-loam-muted: var(--loam-muted);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-stone: var(--stone);
+  --color-stone-strong: var(--stone-strong);
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+}
+
+html,
+body {
+  background-color: #F7F4EE;
+  color: #1B3B2B;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].ledger-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].ledger-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #DDD7CA;
+  border: 1px solid #C5BDB0;
+}
+
+input[type="range"].ledger-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1B3B2B;
+  border: 2px solid #F7F4EE;
+  margin-top: -8px;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"].ledger-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #C85A32;
+}

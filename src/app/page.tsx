@@ -1,0 +1,295 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Building2,
+  Sprout,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+  FileCheck2,
+} from "lucide-react";
+import { FARMERS } from "@/data/farmers";
+import {
+  computeLiveScore,
+  computeMonsoonStress,
+  buildRepaymentSchedule,
+  formatInr,
+} from "@/lib/creditEngine";
+import { TopographicBackdrop } from "@/components/TopographicBackdrop";
+import { NeighbourFairSection } from "@/components/NeighbourFairSection";
+import { MonsoonStressSection } from "@/components/MonsoonStressSection";
+import { RepaymentSchedulerSection } from "@/components/RepaymentSchedulerSection";
+import { FarmerCompanionView } from "@/components/FarmerCompanionView";
+import { LoanApprovalDrawer } from "@/components/LoanApprovalDrawer";
+
+type ActiveView = "lender" | "farmer";
+
+export default function HomePage() {
+  const [activeView, setActiveView] = useState<ActiveView>("lender");
+  const [selectedFarmerId, setSelectedFarmerId] = useState<string>(FARMERS[0].id);
+  const [rainfallByFarmer, setRainfallByFarmer] = useState<Record<string, number>>({});
+  const [completedActionsByFarmer, setCompletedActionsByFarmer] = useState<
+    Record<string, string[]>
+  >({});
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const farmer = useMemo(
+    () => FARMERS.find((f) => f.id === selectedFarmerId) ?? FARMERS[0],
+    [selectedFarmerId]
+  );
+
+  const defaultRainfall =
+    farmer.villageWeatherRisk === "Severe Drought"
+      ? 65
+      : farmer.villageWeatherRisk === "Moderate Deficit"
+        ? 82
+        : 100;
+
+  const rainfallPct = rainfallByFarmer[farmer.id] ?? defaultRainfall;
+  const completedActionIds = useMemo(
+    () => completedActionsByFarmer[farmer.id] ?? [],
+    [completedActionsByFarmer, farmer.id]
+  );
+
+  const liveMetrics = useMemo(
+    () => computeLiveScore(farmer, completedActionIds),
+    [farmer, completedActionIds]
+  );
+
+  const stressResult = useMemo(
+    () => computeMonsoonStress(farmer, rainfallPct, liveMetrics.liveScore),
+    [farmer, rainfallPct, liveMetrics.liveScore]
+  );
+
+  const recommendedLoan = Math.min(
+    liveMetrics.maxEligibleLoanInr,
+    Math.max(stressResult.safeLoanLimitInr, farmer.monsoonModel.requestedLoan)
+  );
+
+  const schedule = useMemo(
+    () => buildRepaymentSchedule(farmer, recommendedLoan, rainfallPct),
+    [farmer, recommendedLoan, rainfallPct]
+  );
+
+  const handleToggleAction = (actionId: string) => {
+    setCompletedActionsByFarmer((prev) => {
+      const current = prev[farmer.id] ?? [];
+      const exists = current.includes(actionId);
+      const next = exists
+        ? current.filter((id) => id !== actionId)
+        : [...current, actionId];
+      return { ...prev, [farmer.id]: next };
+    });
+  };
+
+  const handleChangeRainfall = (val: number) => {
+    setRainfallByFarmer((prev) => ({ ...prev, [farmer.id]: val }));
+  };
+
+  return (
+    <div className="relative min-h-screen bg-[#F7F4EE] text-[#1B3B2B]">
+      <TopographicBackdrop />
+
+      <header className="sticky top-0 z-30 border-b border-[#DDD7CA] bg-[#F7F4EE]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] text-[#D4A33A]">
+              <Sprout className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-baseline gap-2">
+                <h1 className="font-serif text-xl font-semibold tracking-tight text-[#1B3B2B]">
+                  KisanCredit AI
+                </h1>
+                <span className="hidden rounded border border-[#DDD7CA] bg-[#FBF9F5] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#466153] sm:inline-block">
+                  Agrarian Ledger
+                </span>
+              </div>
+              <p className="font-mono text-[11px] text-[#466153]">
+                Neighbour-Fair Scoring & Harvest-Linked Underwriting
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="tablist"
+              aria-label="Workspace View Switcher"
+              className="inline-flex rounded-lg border border-[#DDD7CA] bg-[#FBF9F5] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "lender"}
+                onClick={() => setActiveView("lender")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
+                  activeView === "lender"
+                    ? "bg-[#1B3B2B] text-[#F7F4EE]"
+                    : "text-[#466153] hover:text-[#1B3B2B]"
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>Lender Command Desk</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === "farmer"}
+                onClick={() => setActiveView("farmer")}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
+                  activeView === "farmer"
+                    ? "bg-[#1B3B2B] text-[#F7F4EE]"
+                    : "text-[#466153] hover:text-[#1B3B2B]"
+                }`}
+              >
+                <Sprout className="h-3.5 w-3.5" />
+                <span>Farmer Companion</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 cursor-pointer"
+            >
+              <FileCheck2 className="h-3.5 w-3.5 text-[#D4A33A]" />
+              <span>Approve Harvest-Linked Loan</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <section aria-label="Farmer Profile Selector" className="mb-6">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+              Active Smallholder Dossier · Select Field Record
+            </span>
+            <span className="font-mono text-[11px] text-[#466153] tabular-nums">
+              {farmer.acreage} Acres · {farmer.soilType} · Requested{" "}
+              {formatInr(farmer.monsoonModel.requestedLoan)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+            {FARMERS.map((f) => {
+              const selected = f.id === farmer.id;
+              const fCompleted = completedActionsByFarmer[f.id] ?? [];
+              const fScore = computeLiveScore(f, fCompleted);
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSelectedFarmerId(f.id)}
+                  className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                    selected
+                      ? "border-[#1B3B2B] bg-[#1B3B2B] text-[#F7F4EE]"
+                      : "border-[#DDD7CA] bg-[#FBF9F5] text-[#1B3B2B] hover:border-[#C5BDB0]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-serif text-base font-semibold leading-tight">
+                        {f.name}
+                      </div>
+                      <div
+                        className={`mt-0.5 flex items-center gap-1 text-[11px] ${
+                          selected ? "text-[#F7F4EE]/75" : "text-[#466153]"
+                        }`}
+                      >
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span>
+                          {f.district}, {f.state}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                        selected
+                          ? "bg-[#D4A33A] text-[#1B3B2B]"
+                          : fScore.isApproved
+                            ? "bg-[#EFEAE0] text-[#1B3B2B]"
+                            : "bg-[#F7E8E1] text-[#C85A32]"
+                      }`}
+                    >
+                      {fScore.liveScore}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`mt-3 flex items-center justify-between border-t pt-2 font-mono text-[10px] ${
+                      selected
+                        ? "border-[#F7F4EE]/20 text-[#F7F4EE]/85"
+                        : "border-[#DDD7CA] text-[#466153]"
+                    }`}
+                  >
+                    <span className="truncate">{f.crop}</span>
+                    <span className="inline-flex items-center gap-1 shrink-0">
+                      {fScore.isApproved ? (
+                        <CheckCircle2
+                          className={`h-3 w-3 ${
+                            selected ? "text-[#D4A33A]" : "text-[#1B3B2B]"
+                          }`}
+                        />
+                      ) : (
+                        <AlertCircle className="h-3 w-3 text-[#C85A32]" />
+                      )}
+                      {fScore.isApproved ? "Approved" : "Review"}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {activeView === "lender" ? (
+          <div className="space-y-6">
+            <NeighbourFairSection
+              farmer={farmer}
+              liveScore={liveMetrics.liveScore}
+              isApproved={liveMetrics.isApproved}
+            />
+
+            <MonsoonStressSection
+              farmer={farmer}
+              rainfallPct={rainfallPct}
+              onChangeRainfall={handleChangeRainfall}
+              stressResult={stressResult}
+            />
+
+            <RepaymentSchedulerSection
+              farmer={farmer}
+              schedule={schedule}
+              loanAmount={recommendedLoan}
+            />
+          </div>
+        ) : (
+          <FarmerCompanionView
+            farmer={farmer}
+            completedActionIds={completedActionIds}
+            onToggleAction={handleToggleAction}
+            liveScore={liveMetrics.liveScore}
+            isApproved={liveMetrics.isApproved}
+            verifiedPct={liveMetrics.verifiedPct}
+            selfReportedPct={liveMetrics.selfReportedPct}
+            maxEligibleLoanInr={liveMetrics.maxEligibleLoanInr}
+            onOpenApproval={() => setDrawerOpen(true)}
+          />
+        )}
+      </main>
+
+      <LoanApprovalDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        farmer={farmer}
+        liveScore={liveMetrics.liveScore}
+        isApproved={liveMetrics.isApproved}
+        loanAmount={recommendedLoan}
+        stressResult={stressResult}
+      />
+    </div>
+  );
+}
