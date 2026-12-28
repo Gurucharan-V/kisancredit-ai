@@ -29,6 +29,7 @@ interface LoanApprovalDrawerProps {
   stressResult: StressTestResult;
   sanctionedRecord?: SanctionRecord;
   onConfirmSanction: () => void;
+  readOnly?: boolean;
 }
 
 export function LoanApprovalDrawer({
@@ -42,6 +43,7 @@ export function LoanApprovalDrawer({
   stressResult,
   sanctionedRecord,
   onConfirmSanction,
+  readOnly = false,
 }: LoanApprovalDrawerProps) {
   if (!open) return null;
 
@@ -201,18 +203,20 @@ export function LoanApprovalDrawer({
           >
             Close
           </button>
-          <button
-            type="button"
-            onClick={onConfirmSanction}
-            disabled={!canSanction}
-            className="flex-[2] rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2.5 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-          >
-            {alreadySanctioned
-              ? t.sanctionIssuedBtn
-              : !isApproved
-                ? t.sanctionBlockedTitle
-                : t.confirmSanction}
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={onConfirmSanction}
+              disabled={!canSanction}
+              className="flex-[2] rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2.5 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            >
+              {alreadySanctioned
+                ? t.sanctionIssuedBtn
+                : !isApproved
+                  ? t.sanctionBlockedTitle
+                  : t.confirmSanction}
+            </button>
+          )}
         </div>
       </div>
     </div>
