@@ -37,6 +37,14 @@ export interface FarmerProfile {
   name: string;
   imageUrl: string;
   age: number;
+  kisanId: string;
+  phoneMasked: string;
+  householdMembers: number;
+  fpoName: string;
+  landRecordNo: string;
+  ownershipType: string;
+  cultivatedCrops: string[];
+  avgAnnualIncomeInr: number;
   village: string;
   district: string;
   state: string;
@@ -82,6 +90,14 @@ export const FARMERS: FarmerProfile[] = [
     name: "Muthuvel Selvam",
     imageUrl: "/images/farmer-paddy.jpg",
     age: 44,
+    kisanId: "TN-THJ-48291",
+    phoneMasked: "+91 98421 •••74",
+    householdMembers: 4,
+    fpoName: "Cauvery Delta Paddy Growers FPO",
+    landRecordNo: "Patta #418 / Survey 112-2B",
+    ownershipType: "Owned · Clear Title",
+    cultivatedCrops: ["Samba Paddy (CR-1009)", "Black Gram (T-9)", "Kuruvai Paddy"],
+    avgAnnualIncomeInr: 221000,
     village: "Kumbakonam North",
     district: "Thanjavur",
     state: "Tamil Nadu",
@@ -208,6 +224,14 @@ export const FARMERS: FarmerProfile[] = [
     name: "Sunita Deshmukh",
     imageUrl: "/images/farmer-cotton.jpg",
     age: 39,
+    kisanId: "MH-YVT-73104",
+    phoneMasked: "+91 94228 •••19",
+    householdMembers: 5,
+    fpoName: "Yavatmal Krishi Sakhi Producer Co.",
+    landRecordNo: "7/12 Satbara #89 / Gat 204",
+    ownershipType: "Owned · Joint Family Title",
+    cultivatedCrops: ["Bt Cotton", "Tur (Pigeon Pea)", "Soybean (JS-335)"],
+    avgAnnualIncomeInr: 260500,
     village: "Kalamb",
     district: "Yavatmal (Vidarbha)",
     state: "Maharashtra",
@@ -334,6 +358,14 @@ export const FARMERS: FarmerProfile[] = [
     name: "Raghavendra Naidu",
     imageUrl: "/images/farmer-paddy.jpg",
     age: 51,
+    kisanId: "AP-ATP-19452",
+    phoneMasked: "+91 99630 •••82",
+    householdMembers: 4,
+    fpoName: "Rayalaseema Dryland Farmers Collective",
+    landRecordNo: "Adangal Khata #217 / Sy 64-1",
+    ownershipType: "Owned · Inherited Patta",
+    cultivatedCrops: ["Groundnut (K6)", "Red Gram", "Castor"],
+    avgAnnualIncomeInr: 159000,
     village: "Kalyandurg",
     district: "Anantapur",
     state: "Andhra Pradesh",
@@ -461,6 +493,14 @@ export const FARMERS: FarmerProfile[] = [
     name: "Prakash Patil",
     imageUrl: "/images/farmland-backdrop.jpg",
     age: 47,
+    kisanId: "MH-KLP-60823",
+    phoneMasked: "+91 98230 •••45",
+    householdMembers: 6,
+    fpoName: "Shree Datta Sahakari Sakhar Sangh",
+    landRecordNo: "7/12 & 8A #502 / Gat 18-A",
+    ownershipType: "Owned · Clear Title",
+    cultivatedCrops: ["Sugarcane (Co-86032)", "Soybean", "Fodder Maize"],
+    avgAnnualIncomeInr: 726000,
     village: "Shirol",
     district: "Kolhapur",
     state: "Maharashtra",
@@ -575,6 +615,14 @@ export const FARMERS: FarmerProfile[] = [
     name: "Harpreet Kaur Gill",
     imageUrl: "/images/farmer-wheat.jpg",
     age: 42,
+    kisanId: "PB-LDH-35910",
+    phoneMasked: "+91 98142 •••63",
+    householdMembers: 5,
+    fpoName: "Jagraon Progressive Agri Co-op",
+    landRecordNo: "Jamabandi Khewat #74 / Khasra 31",
+    ownershipType: "Owned · Clear Title",
+    cultivatedCrops: ["Wheat (HD-3086)", "Summer Moong", "Basmati Paddy"],
+    avgAnnualIncomeInr: 444000,
     village: "Jagraon",
     district: "Ludhiana",
     state: "Punjab",

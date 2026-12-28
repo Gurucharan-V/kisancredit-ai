@@ -13,6 +13,9 @@ import {
   Trash2,
   AlertTriangle,
   Loader2,
+  User,
+  Map,
+  Wheat,
 } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { formatInr } from "@/lib/creditEngine";
@@ -339,6 +342,125 @@ export function FarmerCompanionView({
                 </ul>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-[#DDD7CA] bg-[#FBF9F5]/95 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD7CA] pb-4">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+              <User className="h-3.5 w-3.5 text-[#1B3B2B]" />
+              <span>Farmer Personal &amp; Landholding Dossier</span>
+            </div>
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
+              Identity, Total Land Area &amp; Cultivated Crops
+            </h3>
+          </div>
+          <span className="rounded-lg border border-[#DDD7CA] bg-[#F7F4EE] px-3 py-1 font-mono text-xs text-[#1B3B2B] tabular-nums">
+            Kisan ID: {farmer.kisanId}
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
+              <User className="h-3.5 w-3.5 text-[#1B3B2B]" />
+              <span>Personal &amp; Household</span>
+            </div>
+            <dl className="mt-3 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Full Name</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.name}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Age / Household</dt>
+                <dd className="font-mono text-[#1B3B2B] tabular-nums">
+                  {farmer.age} yrs · {farmer.householdMembers} members
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Registered Mobile</dt>
+                <dd className="font-mono text-[#1B3B2B] tabular-nums">{farmer.phoneMasked}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Village / District</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">
+                  {farmer.village}, {farmer.district}, {farmer.state}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2 pt-1 border-t border-[#DDD7CA]">
+                <dt className="text-[#466153]">FPO / Co-op</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.fpoName}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
+              <Map className="h-3.5 w-3.5 text-[#D4A33A]" />
+              <span>Total Land &amp; Soil Record</span>
+            </div>
+            <dl className="mt-3 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Total Land Area</dt>
+                <dd className="font-mono font-semibold text-[#1B3B2B] tabular-nums">
+                  {farmer.acreage} Acres ({(farmer.acreage * 0.4047).toFixed(2)} Ha)
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Land Record No.</dt>
+                <dd className="font-mono text-[#1B3B2B] text-right">{farmer.landRecordNo}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Ownership</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.ownershipType}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Soil Classification</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.soilType}</dd>
+              </div>
+              <div className="flex justify-between gap-2 pt-1 border-t border-[#DDD7CA]">
+                <dt className="text-[#466153]">Irrigation</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.irrigationType}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#466153]">
+              <Wheat className="h-3.5 w-3.5 text-[#C85A32]" />
+              <span>Crops Cultivated &amp; Output</span>
+            </div>
+            <dl className="mt-3 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Primary Crop</dt>
+                <dd className="font-medium text-[#1B3B2B] text-right">{farmer.crop}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Cropping Season</dt>
+                <dd className="font-mono text-[#1B3B2B]">{farmer.season}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#466153]">Annual Farm Income</dt>
+                <dd className="font-mono font-semibold text-[#1B3B2B] tabular-nums">
+                  {formatInr(farmer.avgAnnualIncomeInr)}
+                </dd>
+              </div>
+              <div className="pt-1 border-t border-[#DDD7CA]">
+                <dt className="text-[#466153] mb-1.5">All Cultivated Crops</dt>
+                <dd className="flex flex-wrap gap-1.5">
+                  {farmer.cultivatedCrops.map((cropName) => (
+                    <span
+                      key={cropName}
+                      className="rounded-md border border-[#DDD7CA] bg-[#FBF9F5] px-2 py-0.5 font-mono text-[11px] text-[#1B3B2B]"
+                    >
+                      {cropName}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
