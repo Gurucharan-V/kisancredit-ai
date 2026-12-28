@@ -11,9 +11,15 @@ import {
   Sparkles,
   ArrowRight,
   Trash2,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { formatInr } from "@/lib/creditEngine";
+import {
+  getRequiredDetailsHint,
+  verifyDocumentPhoto,
+} from "@/lib/documentVerifier";
 import {
   LANGUAGES,
   LocaleCode,
@@ -26,6 +32,8 @@ export interface UploadedDocumentProof {
   fileName: string;
   previewUrl: string;
   uploadedAt: string;
+  paperCoveragePct: number;
+  textEdgeDensityPct: number;
 }
 
 interface FarmerCompanionViewProps {
@@ -58,6 +66,10 @@ export function FarmerCompanionView({
   onOpenApproval,
 }: FarmerCompanionViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [scanningActionId, setScanningActionId] = useState<string | null>(null);
+  const [rejectionByAction, setRejectionByAction] = useState<
+    Record<string, { reason: string; paperPct: number; edgePct: number }>
+  >({});
   const t = TRANSLATIONS[locale];
   const completedCount = farmer.pathToYesActions.filter(
     (a) => Boolean(uploadedDocs[a.id])
@@ -78,10 +90,36 @@ export function FarmerCompanionView({
     const file = event.target.files?.[0];
     if (!file) return;
 
+    setScanningActionId(actionId);
+    setRejectionByAction((prev) => {
+      const next = { ...prev };
+      delete next[actionId];
+      return next;
+    });
+
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const result = typeof reader.result === "string" ? reader.result : "";
-      if (!result) return;
+      if (!result) {
+        setScanningActionId(null);
+        return;
+      }
+
+      const verification = await verifyDocumentPhoto(result);
+      setScanningActionId(null);
+
+      if (!verification.valid) {
+        setRejectionByAction((prev) => ({
+          ...prev,
+          [actionId]: {
+            reason: verification.reason,
+            paperPct: verification.paperCoveragePct,
+            edgePct: verification.textEdgeDensityPct,
+          },
+        }));
+        return;
+      }
+
       onUploadDoc(actionId, {
         fileName: file.name,
         previewUrl: result,
@@ -89,6 +127,8 @@ export function FarmerCompanionView({
           hour: "2-digit",
           minute: "2-digit",
         }),
+        paperCoveragePct: verification.paperCoveragePct,
+        textEdgeDensityPct: verification.textEdgeDensityPct,
       });
     };
     reader.readAsDataURL(file);
@@ -324,6 +364,9 @@ export function FarmerCompanionView({
           {farmer.pathToYesActions.map((action) => {
             const proof = uploadedDocs[action.id];
             const verified = Boolean(proof);
+            const isScanning = scanningActionId === action.id;
+            const rejection = rejectionByAction[action.id];
+            const requiredHint = getRequiredDetailsHint(action.category);
 
             return (
               <div
@@ -331,7 +374,9 @@ export function FarmerCompanionView({
                 className={`flex flex-col justify-between rounded-xl border p-4 transition-all ${
                   verified
                     ? "border-[#1B3B2B] bg-[#EFEAE0]"
-                    : "border-[#DDD7CA] bg-[#F7F4EE]"
+                    : rejection
+                      ? "border-[#C85A32]/60 bg-[#F7F4EE]"
+                      : "border-[#DDD7CA] bg-[#F7F4EE]"
                 }`}
               >
                 <div>
@@ -353,6 +398,9 @@ export function FarmerCompanionView({
                   <p className="mt-1.5 text-xs text-[#466153] leading-relaxed">
                     {action.description}
                   </p>
+                  <p className="mt-2 rounded border border-[#DDD7CA] bg-[#FBF9F5] px-2.5 py-1.5 font-mono text-[10px] text-[#466153]">
+                    Required: {requiredHint}
+                  </p>
                 </div>
 
                 <div className="mt-4 space-y-3 border-t border-[#DDD7CA] pt-3">
@@ -365,6 +413,18 @@ export function FarmerCompanionView({
                     </span>
                     <span className="text-[#466153]">+{action.trustBoostPct}% trust</span>
                   </div>
+
+                  {rejection && !proof && (
+                    <div className="rounded-lg border border-[#C85A32]/50 bg-[#F7E8E1] p-2.5 text-[11px] text-[#C85A32]">
+                      <div className="flex items-start gap-1.5 font-medium">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        <span>{rejection.reason}</span>
+                      </div>
+                      <div className="mt-1 pl-5 font-mono text-[10px] opacity-85 tabular-nums">
+                        Scan: {rejection.paperPct}% paper · {rejection.edgePct}% print edges
+                      </div>
+                    </div>
+                  )}
 
                   {proof ? (
                     <div className="rounded-lg border border-[#1B3B2B]/30 bg-[#FBF9F5] p-2.5">
@@ -381,6 +441,9 @@ export function FarmerCompanionView({
                           <div className="truncate font-mono text-[10px] text-[#466153]">
                             {proof.fileName} · {proof.uploadedAt}
                           </div>
+                          <div className="font-mono text-[10px] text-[#466153] tabular-nums">
+                            {proof.paperCoveragePct}% paper · {proof.textEdgeDensityPct}% print edges
+                          </div>
                         </div>
                         <button
                           type="button"
@@ -394,12 +457,22 @@ export function FarmerCompanionView({
                     </div>
                   ) : (
                     <label className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#1B3B2B]/50 bg-[#FBF9F5] px-3 py-2.5 font-mono text-xs font-medium text-[#1B3B2B] transition-colors hover:bg-[#EFEAE0] cursor-pointer">
-                      <Camera className="h-4 w-4 text-[#C85A32]" />
-                      <span>{t.uploadDocBtn}</span>
+                      {isScanning ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin text-[#1B3B2B]" />
+                          <span>Scanning paper & details...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Camera className="h-4 w-4 text-[#C85A32]" />
+                          <span>{t.uploadDocBtn}</span>
+                        </>
+                      )}
                       <input
                         type="file"
                         accept="image/*"
                         capture="environment"
+                        disabled={isScanning}
                         onChange={(e) => handleFileChange(action.id, e)}
                         className="sr-only"
                       />
