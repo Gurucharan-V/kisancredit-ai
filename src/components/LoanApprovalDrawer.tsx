@@ -1,37 +1,53 @@
 "use client";
 
-import { useState } from "react";
-import { X, CheckCircle2, ShieldCheck, Calendar, Sprout } from "lucide-react";
+import {
+  X,
+  CheckCircle2,
+  ShieldCheck,
+  Calendar,
+  Sprout,
+  Lock,
+} from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { StressTestResult, formatInr } from "@/lib/creditEngine";
+import { LocaleCode, TRANSLATIONS } from "@/lib/i18n";
+
+export interface SanctionRecord {
+  amountInr: number;
+  sanctionedAt: string;
+  scoreAtSanction: number;
+}
 
 interface LoanApprovalDrawerProps {
   open: boolean;
   onClose: () => void;
   farmer: FarmerProfile;
+  locale: LocaleCode;
   liveScore: number;
   isApproved: boolean;
   loanAmount: number;
   stressResult: StressTestResult;
+  sanctionedRecord?: SanctionRecord;
+  onConfirmSanction: () => void;
 }
 
 export function LoanApprovalDrawer({
   open,
   onClose,
   farmer,
+  locale,
   liveScore,
   isApproved,
   loanAmount,
   stressResult,
+  sanctionedRecord,
+  onConfirmSanction,
 }: LoanApprovalDrawerProps) {
-  const [sanctioned, setSanctioned] = useState(false);
-
   if (!open) return null;
 
-  const handleClose = () => {
-    setSanctioned(false);
-    onClose();
-  };
+  const t = TRANSLATIONS[locale];
+  const alreadySanctioned = Boolean(sanctionedRecord);
+  const canSanction = isApproved && !alreadySanctioned;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-[#1B3B2B]/40 backdrop-blur-[2px]">
@@ -43,12 +59,12 @@ export function LoanApprovalDrawer({
                 Sanction Ledger · Harvest-Linked Credit
               </span>
               <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
-                Approve Harvest-Linked Loan
+                {t.approveLoan}
               </h2>
             </div>
             <button
               type="button"
-              onClick={handleClose}
+              onClick={onClose}
               aria-label="Close approval drawer"
               className="rounded-lg border border-[#DDD7CA] bg-[#FBF9F5] p-2 text-[#466153] hover:text-[#1B3B2B] cursor-pointer"
             >
@@ -57,13 +73,20 @@ export function LoanApprovalDrawer({
           </div>
 
           <div className="mt-5 rounded-xl border border-[#DDD7CA] bg-[#FBF9F5] p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-serif text-xl font-semibold text-[#1B3B2B]">
-                  {farmer.name}
-                </div>
-                <div className="text-xs text-[#466153]">
-                  {farmer.village}, {farmer.district}, {farmer.state}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={farmer.imageUrl}
+                  alt={farmer.name}
+                  className="h-12 w-12 shrink-0 rounded-lg border border-[#DDD7CA] object-cover"
+                />
+                <div>
+                  <div className="font-serif text-xl font-semibold text-[#1B3B2B]">
+                    {farmer.name}
+                  </div>
+                  <div className="text-xs text-[#466153]">
+                    {farmer.village}, {farmer.district}, {farmer.state}
+                  </div>
                 </div>
               </div>
               <div className="text-right">
@@ -103,7 +126,9 @@ export function LoanApprovalDrawer({
                   Sanctioned Principal
                 </div>
                 <div className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B] tabular-nums">
-                  {formatInr(loanAmount)}
+                  {formatInr(
+                    sanctionedRecord ? sanctionedRecord.amountInr : loanAmount
+                  )}
                 </div>
               </div>
 
@@ -138,21 +163,32 @@ export function LoanApprovalDrawer({
             </div>
           </div>
 
-          {!isApproved && (
-            <div className="mt-4 rounded-xl border border-[#C85A32]/40 bg-[#F7E8E1] p-3.5 text-xs text-[#C85A32]">
-              Note: This profile is currently below the {farmer.approvalThreshold} automatic threshold. Complete Path to Yes items in Farmer Companion or approve with Credit Officer override.
+          {!isApproved && !alreadySanctioned && (
+            <div className="mt-4 rounded-xl border border-[#C85A32]/50 bg-[#F7E8E1] p-4 text-xs text-[#C85A32]">
+              <div className="flex items-center gap-2 font-mono font-semibold uppercase tracking-wider">
+                <Lock className="h-4 w-4 shrink-0" />
+                <span>{t.sanctionBlockedTitle}</span>
+              </div>
+              <p className="mt-1.5 leading-relaxed">
+                Live Agri-Credit Score ({liveScore}) is below the {farmer.approvalThreshold} minimum threshold and safe limit is constrained. Open Farmer Companion and upload required document photos in Path to Yes to unlock sanction.
+              </p>
             </div>
           )}
 
-          {sanctioned && (
+          {sanctionedRecord && (
             <div className="mt-5 rounded-xl border border-[#1B3B2B] bg-[#1B3B2B] p-4 text-[#F7F4EE]">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#D4A33A]">
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Sanction Order Recorded</span>
+                <span>{t.alreadySanctionedTitle}</span>
               </div>
               <p className="mt-1.5 text-sm text-[#F7F4EE]/90">
-                Harvest-linked facility of {formatInr(loanAmount)} issued to {farmer.name}. Digital sanction note queued for SMS & FPO ledger sync.
+                {t.alreadySanctionedDesc}
               </p>
+              <div className="mt-2.5 flex flex-wrap gap-3 border-t border-[#F7F4EE]/20 pt-2.5 font-mono text-[11px] text-[#F7F4EE]/80 tabular-nums">
+                <span>Amount: {formatInr(sanctionedRecord.amountInr)}</span>
+                <span>Score: {sanctionedRecord.scoreAtSanction}</span>
+                <span>Recorded: {sanctionedRecord.sanctionedAt}</span>
+              </div>
             </div>
           )}
         </div>
@@ -160,18 +196,22 @@ export function LoanApprovalDrawer({
         <div className="mt-6 flex items-center gap-3 border-t border-[#DDD7CA] pt-4">
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className="flex-1 rounded-lg border border-[#DDD7CA] bg-[#FBF9F5] px-4 py-2.5 font-mono text-xs font-medium text-[#466153] hover:text-[#1B3B2B] cursor-pointer"
           >
             Close
           </button>
           <button
             type="button"
-            onClick={() => setSanctioned(true)}
-            disabled={sanctioned}
-            className="flex-[2] rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2.5 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 disabled:opacity-60 cursor-pointer"
+            onClick={onConfirmSanction}
+            disabled={!canSanction}
+            className="flex-[2] rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2.5 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
-            {sanctioned ? "Sanction Issued" : "Confirm & Issue Sanction Letter"}
+            {alreadySanctioned
+              ? t.sanctionIssuedBtn
+              : !isApproved
+                ? t.sanctionBlockedTitle
+                : t.confirmSanction}
           </button>
         </div>
       </div>

@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   AlertCircle,
   FileCheck2,
+  Languages,
+  Lock,
 } from "lucide-react";
 import { FARMERS } from "@/data/farmers";
 import {
@@ -16,23 +18,46 @@ import {
   buildRepaymentSchedule,
   formatInr,
 } from "@/lib/creditEngine";
+import { LANGUAGES, LocaleCode, TRANSLATIONS } from "@/lib/i18n";
 import { TopographicBackdrop } from "@/components/TopographicBackdrop";
 import { NeighbourFairSection } from "@/components/NeighbourFairSection";
 import { MonsoonStressSection } from "@/components/MonsoonStressSection";
 import { RepaymentSchedulerSection } from "@/components/RepaymentSchedulerSection";
-import { FarmerCompanionView } from "@/components/FarmerCompanionView";
-import { LoanApprovalDrawer } from "@/components/LoanApprovalDrawer";
+import {
+  FarmerCompanionView,
+  UploadedDocumentProof,
+} from "@/components/FarmerCompanionView";
+import {
+  LoanApprovalDrawer,
+  SanctionRecord,
+} from "@/components/LoanApprovalDrawer";
 
 type ActiveView = "lender" | "farmer";
 
+const SANCTION_STORAGE_KEY = "kisancredit_sanctioned_v1";
+
 export default function HomePage() {
   const [activeView, setActiveView] = useState<ActiveView>("lender");
+  const [locale, setLocale] = useState<LocaleCode>("en");
   const [selectedFarmerId, setSelectedFarmerId] = useState<string>(FARMERS[0].id);
   const [rainfallByFarmer, setRainfallByFarmer] = useState<Record<string, number>>({});
-  const [completedActionsByFarmer, setCompletedActionsByFarmer] = useState<
-    Record<string, string[]>
+  const [uploadedDocsByFarmer, setUploadedDocsByFarmer] = useState<
+    Record<string, Record<string, UploadedDocumentProof>>
   >({});
+  const [sanctionedByFarmer, setSanctionedByFarmer] = useState<
+    Record<string, SanctionRecord>
+  >(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const saved = window.localStorage.getItem(SANCTION_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const t = TRANSLATIONS[locale];
 
   const farmer = useMemo(
     () => FARMERS.find((f) => f.id === selectedFarmerId) ?? FARMERS[0],
@@ -47,9 +72,15 @@ export default function HomePage() {
         : 100;
 
   const rainfallPct = rainfallByFarmer[farmer.id] ?? defaultRainfall;
+
+  const farmerDocs = useMemo(
+    () => uploadedDocsByFarmer[farmer.id] ?? {},
+    [uploadedDocsByFarmer, farmer.id]
+  );
+
   const completedActionIds = useMemo(
-    () => completedActionsByFarmer[farmer.id] ?? [],
-    [completedActionsByFarmer, farmer.id]
+    () => Object.keys(farmerDocs),
+    [farmerDocs]
   );
 
   const liveMetrics = useMemo(
@@ -72,14 +103,48 @@ export default function HomePage() {
     [farmer, recommendedLoan, rainfallPct]
   );
 
-  const handleToggleAction = (actionId: string) => {
-    setCompletedActionsByFarmer((prev) => {
-      const current = prev[farmer.id] ?? [];
-      const exists = current.includes(actionId);
-      const next = exists
-        ? current.filter((id) => id !== actionId)
-        : [...current, actionId];
-      return { ...prev, [farmer.id]: next };
+  const currentSanction = sanctionedByFarmer[farmer.id];
+
+  const handleUploadDoc = (actionId: string, proof: UploadedDocumentProof) => {
+    setUploadedDocsByFarmer((prev) => ({
+      ...prev,
+      [farmer.id]: {
+        ...(prev[farmer.id] ?? {}),
+        [actionId]: proof,
+      },
+    }));
+  };
+
+  const handleRemoveDoc = (actionId: string) => {
+    setUploadedDocsByFarmer((prev) => {
+      const current = { ...(prev[farmer.id] ?? {}) };
+      delete current[actionId];
+      return {
+        ...prev,
+        [farmer.id]: current,
+      };
+    });
+  };
+
+  const handleConfirmSanction = () => {
+    if (!liveMetrics.isApproved || currentSanction) return;
+    const record: SanctionRecord = {
+      amountInr: recommendedLoan,
+      sanctionedAt: new Date().toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      scoreAtSanction: liveMetrics.liveScore,
+    };
+    setSanctionedByFarmer((prev) => {
+      const next = { ...prev, [farmer.id]: record };
+      try {
+        window.localStorage.setItem(SANCTION_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        return next;
+      }
+      return next;
     });
   };
 
@@ -91,8 +156,8 @@ export default function HomePage() {
     <div className="relative min-h-screen text-[#1B3B2B]">
       <TopographicBackdrop />
 
-      <header className="sticky top-0 z-30 border-b border-[#DDD7CA] bg-[#F7F4EE]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-[#DDD7CA] bg-[#F7F4EE]/92 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] text-[#D4A33A]">
               <Sprout className="h-5 w-5" />
@@ -112,7 +177,23 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD7CA] bg-[#FBF9F5] px-2.5 py-1.5">
+              <Languages className="h-3.5 w-3.5 text-[#C85A32]" />
+              <select
+                aria-label="Select Indian Language"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as LocaleCode)}
+                className="bg-transparent font-mono text-xs font-medium text-[#1B3B2B] focus:outline-none cursor-pointer"
+              >
+                {LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeLabel} ({lang.englishLabel})
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div
               role="tablist"
               aria-label="Workspace View Switcher"
@@ -123,14 +204,14 @@ export default function HomePage() {
                 role="tab"
                 aria-selected={activeView === "lender"}
                 onClick={() => setActiveView("lender")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
                   activeView === "lender"
                     ? "bg-[#1B3B2B] text-[#F7F4EE]"
                     : "text-[#466153] hover:text-[#1B3B2B]"
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
-                <span>Lender Command Desk</span>
+                <span>{t.lenderDesk}</span>
               </button>
 
               <button
@@ -138,24 +219,38 @@ export default function HomePage() {
                 role="tab"
                 aria-selected={activeView === "farmer"}
                 onClick={() => setActiveView("farmer")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer ${
                   activeView === "farmer"
                     ? "bg-[#1B3B2B] text-[#F7F4EE]"
                     : "text-[#466153] hover:text-[#1B3B2B]"
                 }`}
               >
                 <Sprout className="h-3.5 w-3.5" />
-                <span>Farmer Companion</span>
+                <span>{t.farmerCompanion}</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#1B3B2B] bg-[#1B3B2B] px-4 py-2 font-mono text-xs font-medium text-[#F7F4EE] transition-all hover:bg-[#1B3B2B]/90 cursor-pointer"
+              className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 font-mono text-xs font-medium transition-all cursor-pointer ${
+                currentSanction
+                  ? "border-[#1B3B2B] bg-[#EFEAE0] text-[#1B3B2B]"
+                  : !liveMetrics.isApproved
+                    ? "border-[#C85A32]/50 bg-[#F7E8E1] text-[#C85A32]"
+                    : "border-[#1B3B2B] bg-[#1B3B2B] text-[#F7F4EE] hover:bg-[#1B3B2B]/90"
+              }`}
             >
-              <FileCheck2 className="h-3.5 w-3.5 text-[#D4A33A]" />
-              <span>Approve Harvest-Linked Loan</span>
+              {currentSanction ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1B3B2B]" />
+              ) : !liveMetrics.isApproved ? (
+                <Lock className="h-3.5 w-3.5 text-[#C85A32]" />
+              ) : (
+                <FileCheck2 className="h-3.5 w-3.5 text-[#D4A33A]" />
+              )}
+              <span>
+                {currentSanction ? t.sanctionIssuedBtn : t.approveLoan}
+              </span>
             </button>
           </div>
         </div>
@@ -176,8 +271,10 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
             {FARMERS.map((f) => {
               const selected = f.id === farmer.id;
-              const fCompleted = completedActionsByFarmer[f.id] ?? [];
-              const fScore = computeLiveScore(f, fCompleted);
+              const fDocs = uploadedDocsByFarmer[f.id] ?? {};
+              const fScore = computeLiveScore(f, Object.keys(fDocs));
+              const fSanctioned = Boolean(sanctionedByFarmer[f.id]);
+
               return (
                 <button
                   key={f.id}
@@ -186,7 +283,7 @@ export default function HomePage() {
                   className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                     selected
                       ? "border-[#1B3B2B] bg-[#1B3B2B] text-[#F7F4EE]"
-                      : "border-[#DDD7CA] bg-[#FBF9F5] text-[#1B3B2B] hover:border-[#C5BDB0]"
+                      : "border-[#DDD7CA] bg-[#FBF9F5]/95 text-[#1B3B2B] hover:border-[#C5BDB0]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -236,16 +333,30 @@ export default function HomePage() {
                   >
                     <span className="truncate">{f.crop}</span>
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      {fScore.isApproved ? (
-                        <CheckCircle2
-                          className={`h-3 w-3 ${
-                            selected ? "text-[#D4A33A]" : "text-[#1B3B2B]"
-                          }`}
-                        />
+                      {fSanctioned ? (
+                        <>
+                          <CheckCircle2
+                            className={`h-3 w-3 ${
+                              selected ? "text-[#D4A33A]" : "text-[#1B3B2B]"
+                            }`}
+                          />
+                          <span>{t.sanctionDoneBadge}</span>
+                        </>
+                      ) : fScore.isApproved ? (
+                        <>
+                          <CheckCircle2
+                            className={`h-3 w-3 ${
+                              selected ? "text-[#D4A33A]" : "text-[#1B3B2B]"
+                            }`}
+                          />
+                          <span>{t.approved}</span>
+                        </>
                       ) : (
-                        <AlertCircle className="h-3 w-3 text-[#C85A32]" />
+                        <>
+                          <AlertCircle className="h-3 w-3 text-[#C85A32]" />
+                          <span>Review</span>
+                        </>
                       )}
-                      {fScore.isApproved ? "Approved" : "Review"}
                     </span>
                   </div>
                 </button>
@@ -278,13 +389,16 @@ export default function HomePage() {
         ) : (
           <FarmerCompanionView
             farmer={farmer}
-            completedActionIds={completedActionIds}
-            onToggleAction={handleToggleAction}
+            locale={locale}
+            uploadedDocs={farmerDocs}
+            onUploadDoc={handleUploadDoc}
+            onRemoveDoc={handleRemoveDoc}
             liveScore={liveMetrics.liveScore}
             isApproved={liveMetrics.isApproved}
             verifiedPct={liveMetrics.verifiedPct}
             selfReportedPct={liveMetrics.selfReportedPct}
             maxEligibleLoanInr={liveMetrics.maxEligibleLoanInr}
+            isSanctioned={Boolean(currentSanction)}
             onOpenApproval={() => setDrawerOpen(true)}
           />
         )}
@@ -294,10 +408,13 @@ export default function HomePage() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         farmer={farmer}
+        locale={locale}
         liveScore={liveMetrics.liveScore}
         isApproved={liveMetrics.isApproved}
         loanAmount={recommendedLoan}
         stressResult={stressResult}
+        sanctionedRecord={currentSanction}
+        onConfirmSanction={handleConfirmSanction}
       />
     </div>
   );
