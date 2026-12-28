@@ -3,26 +3,29 @@
 import { CloudDrizzle, Droplets, Gauge, ShieldAlert, Sparkles } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { MonsoonLevel, StressTestResult, formatInr } from "@/lib/creditEngine";
+import { LENDER_TRANSLATIONS, LocaleCode } from "@/lib/i18n";
 
 interface MonsoonStressSectionProps {
   farmer: FarmerProfile;
   rainfallPct: number;
   onChangeRainfall: (value: number) => void;
   stressResult: StressTestResult;
+  locale: LocaleCode;
 }
-
-const PRESETS: { label: string; pct: MonsoonLevel; sub: string }[] = [
-  { label: "Normal Monsoon", pct: 100, sub: "100%" },
-  { label: "Weak Monsoon", pct: 75, sub: "75%" },
-  { label: "Severe Drought", pct: 50, sub: "50%" },
-];
 
 export function MonsoonStressSection({
   farmer,
   rainfallPct,
   onChangeRainfall,
   stressResult,
+  locale,
 }: MonsoonStressSectionProps) {
+  const lt = LENDER_TRANSLATIONS[locale];
+  const presets: { label: string; pct: MonsoonLevel; sub: string }[] = [
+    { label: lt.normalMonsoon, pct: 100, sub: "100%" },
+    { label: lt.weakMonsoon, pct: 75, sub: "75%" },
+    { label: lt.severeDrought, pct: 50, sub: "50%" },
+  ];
   const isSevere = rainfallPct <= 60;
   const isWeak = rainfallPct > 60 && rainfallPct < 90;
 
@@ -30,15 +33,15 @@ export function MonsoonStressSection({
     <section className="rounded-xl border border-[#DDD7CA] bg-[#FBF9F5] p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DDD7CA] pb-4">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#466153]">
             <CloudDrizzle className="h-3.5 w-3.5 text-[#C85A32]" />
-            <span>02 · Monsoon Stress Test & Loan-Fit Suggester</span>
+            <span>{lt.sec2Eyebrow}</span>
           </div>
           <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
-            Live Rainfall & DSCR Simulator
+            {lt.sec2Title}
           </h2>
           <p className="mt-0.5 text-sm text-[#466153]">
-            Stress-test repayment capacity across monsoon regimes and size a drought-safe loan limit.
+            {lt.sec2Subtitle}
           </p>
         </div>
 
@@ -49,21 +52,19 @@ export function MonsoonStressSection({
               : "border-[#C85A32]/40 bg-[#F7E8E1] text-[#C85A32]"
           }`}
         >
-          {stressResult.stressPass
-            ? "STRESS TEST: PASS (DSCR >= 1.15x)"
-            : "STRESS TEST: CAUTION (TIGHT COVERAGE)"}
+          {stressResult.stressPass ? lt.stressPass : lt.stressCaution}
         </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-5">
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-                Simulated Seasonal Rainfall
+                {lt.simRainfallLabel}
               </span>
               <span
-                className={`font-mono text-lg font-semibold tabular-nums ${
+                className={`font-mono text-base font-semibold tabular-nums ${
                   isSevere
                     ? "text-[#C85A32]"
                     : isWeak
@@ -71,7 +72,7 @@ export function MonsoonStressSection({
                       : "text-[#1B3B2B]"
                 }`}
               >
-                {rainfallPct}% · {stressResult.monsoonLabel}
+                {rainfallPct}% · {rainfallPct >= 90 ? lt.normalMonsoon : rainfallPct >= 65 ? lt.weakMonsoon : lt.severeDrought}
               </span>
             </div>
 
@@ -94,7 +95,7 @@ export function MonsoonStressSection({
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2">
-              {PRESETS.map((preset) => {
+              {presets.map((preset) => {
                 const active = rainfallPct === preset.pct;
                 return (
                   <button
@@ -124,13 +125,13 @@ export function MonsoonStressSection({
           </div>
 
           <div className="mt-5 rounded-lg border border-[#D4A33A]/50 bg-[#FBF3DF] p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#8B6413]">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Loan-Fit Suggester (Safe Limit)</span>
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span>{lt.safeLimitTitle}</span>
               </div>
               <span className="font-mono text-[11px] text-[#466153] tabular-nums">
-                Requested: {formatInr(farmer.monsoonModel.requestedLoan)}
+                {lt.requestedLabel}: {formatInr(farmer.monsoonModel.requestedLoan)}
               </span>
             </div>
             <div className="mt-1.5 flex items-baseline justify-between">
@@ -148,7 +149,7 @@ export function MonsoonStressSection({
           <div className="flex flex-col justify-between rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-5 transition-all">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-                Projected Yield
+                {lt.projYieldTitle}
               </span>
               <Droplets className="h-4 w-4 text-[#1B3B2B]" />
             </div>
@@ -168,7 +169,7 @@ export function MonsoonStressSection({
           <div className="flex flex-col justify-between rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-5 transition-all">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-                Projected DSCR
+                {lt.projDscrTitle}
               </span>
               <Gauge className="h-4 w-4 text-[#D4A33A]" />
             </div>
@@ -196,7 +197,7 @@ export function MonsoonStressSection({
           <div className="flex flex-col justify-between rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-5 transition-all">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-                Default Probability
+                {lt.defaultProbTitle}
               </span>
               <ShieldAlert
                 className={`h-4 w-4 ${

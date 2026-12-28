@@ -16,18 +16,22 @@ import {
 import { CalendarClock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
 import { RepaymentSchedulePoint, formatInr } from "@/lib/creditEngine";
+import { LENDER_TRANSLATIONS, LocaleCode } from "@/lib/i18n";
 
 interface RepaymentSchedulerSectionProps {
   farmer: FarmerProfile;
   schedule: RepaymentSchedulePoint[];
   loanAmount: number;
+  locale: LocaleCode;
 }
 
 export function RepaymentSchedulerSection({
   farmer,
   schedule,
   loanAmount,
+  locale,
 }: RepaymentSchedulerSectionProps) {
+  const lt = LENDER_TRANSLATIONS[locale];
   const [mode, setMode] = useState<"harvest" | "standard">("harvest");
 
   const standardDeficitMonths = schedule.filter((p) => p.standardGap < 0).length;
@@ -50,12 +54,12 @@ export function RepaymentSchedulerSection({
     <section className="rounded-xl border border-[#DDD7CA] bg-[#FBF9F5] p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DDD7CA] pb-4">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#466153]">
             <CalendarClock className="h-3.5 w-3.5 text-[#1B3B2B]" />
-            <span>03 · Harvest-Linked Repayment Scheduler</span>
+            <span>{lt.sec3Eyebrow}</span>
           </div>
           <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
-            Cash-Flow Aligned Repayment Architecture
+            {lt.sec3Title}
           </h2>
           <p className="mt-0.5 text-sm text-[#466153]">
             Compare rigid monthly EMIs against harvest-timed installments for{" "}
@@ -76,7 +80,7 @@ export function RepaymentSchedulerSection({
                 : "text-[#466153] hover:text-[#1B3B2B]"
             }`}
           >
-            Standard Monthly EMI
+            {lt.standardEmiBtn}
           </button>
           <button
             type="button"
@@ -87,7 +91,7 @@ export function RepaymentSchedulerSection({
                 : "text-[#466153] hover:text-[#1B3B2B]"
             }`}
           >
-            Harvest-Linked Schedule
+            {lt.harvestLinkedBtn}
           </button>
         </div>
       </div>
@@ -101,7 +105,7 @@ export function RepaymentSchedulerSection({
           }`}
         >
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-            <span>Cash-Flow Deficit Months</span>
+            <span>{lt.deficitMonthsTitle}</span>
             {mode === "standard" ? (
               <AlertTriangle className="h-4 w-4 text-[#C85A32]" />
             ) : (
@@ -137,7 +141,7 @@ export function RepaymentSchedulerSection({
 
         <div className="rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
           <div className="font-mono text-[11px] uppercase tracking-wider text-[#466153]">
-            Mandi Sale Repayment Dates
+            {lt.mandiDatesTitle}
           </div>
           <div className="mt-1.5 font-mono text-sm font-semibold text-[#1B3B2B]">
             {farmer.harvestRepaymentDates.join(" · ")}
@@ -151,7 +155,7 @@ export function RepaymentSchedulerSection({
       <div className="mt-6 rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs font-medium text-[#1B3B2B]">
-            Monthly Net Farm Cash Flow vs. Scheduled Repayment Due (INR)
+            {lt.chartTitle}
           </span>
           <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-[#466153]">
             <span className="flex items-center gap-1.5">

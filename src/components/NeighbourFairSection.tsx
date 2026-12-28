@@ -12,19 +12,23 @@ import {
 } from "recharts";
 import { CloudRain, ShieldCheck, ArrowUpRight, ArrowDownRight, Layers } from "lucide-react";
 import { FarmerProfile } from "@/data/farmers";
+import { LENDER_TRANSLATIONS, LocaleCode } from "@/lib/i18n";
 import { ScoreGauge } from "@/components/ScoreGauge";
 
 interface NeighbourFairSectionProps {
   farmer: FarmerProfile;
   liveScore: number;
   isApproved: boolean;
+  locale: LocaleCode;
 }
 
 export function NeighbourFairSection({
   farmer,
   liveScore,
   isApproved,
+  locale,
 }: NeighbourFairSectionProps) {
+  const lt = LENDER_TRANSLATIONS[locale];
   const weatherBadgeStyle =
     farmer.villageWeatherRisk === "Severe Drought"
       ? "border-[#C85A32]/40 bg-[#F7E8E1] text-[#C85A32]"
@@ -36,23 +40,23 @@ export function NeighbourFairSection({
     <section className="rounded-xl border border-[#DDD7CA] bg-[#FBF9F5] p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DDD7CA] pb-4">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#466153]">
             <Layers className="h-3.5 w-3.5 text-[#D4A33A]" />
-            <span>01 · Neighbour-Fair Fairness Engine</span>
+            <span>{lt.sec1Eyebrow}</span>
           </div>
           <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1B3B2B]">
-            Cluster-Normalized Creditworthiness
+            {lt.sec1Title}
           </h2>
           <p className="mt-0.5 text-sm text-[#466153]">
-            Isolates systemic village weather shocks from individual farm stewardship within{" "}
-            <span className="font-medium text-[#1B3B2B]">{farmer.clusterName}</span>.
+            {lt.sec1Subtitle}{" "}
+            <span className="font-medium text-[#1B3B2B]">{farmer.clusterName}</span>
           </p>
         </div>
 
         <div className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${weatherBadgeStyle}`}>
           <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider">
             <CloudRain className="h-3.5 w-3.5" />
-            <span>Village Weather: {farmer.villageWeatherRisk}</span>
+            <span>{lt.villageWeatherLabel}: {farmer.villageWeatherRisk}</span>
           </div>
           <div className="mt-0.5 font-mono text-[11px] opacity-85 tabular-nums">
             -{farmer.villageRainfallDeficitPct}% seasonal rainfall vs 10-yr normal
@@ -66,16 +70,17 @@ export function NeighbourFairSection({
             score={liveScore}
             threshold={farmer.approvalThreshold}
             isApproved={isApproved}
+            locale={locale}
           />
 
           <div className="mt-2 space-y-2.5 border-t border-[#DDD7CA] pt-4">
             <div className="flex items-center justify-between rounded-lg border border-[#C85A32]/30 bg-[#F7E8E1]/70 px-3 py-2.5">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-[#C85A32]">
-                  Systemic Village Weather Risk
+                  {lt.systemicRiskTitle}
                 </div>
                 <div className="text-xs text-[#466153]">
-                  Excluded from farmer penalty
+                  {lt.systemicRiskSub}
                 </div>
               </div>
               <div className="text-right">
@@ -83,7 +88,7 @@ export function NeighbourFairSection({
                   {farmer.systemicWeatherImpactRaw} pts
                 </span>
                 <div className="font-mono text-[10px] uppercase text-[#1B3B2B]">
-                  Neutralized
+                  {lt.neutralizedLabel}
                 </div>
               </div>
             </div>
@@ -91,7 +96,7 @@ export function NeighbourFairSection({
             <div className="flex items-center justify-between rounded-lg border border-[#1B3B2B]/25 bg-[#FBF9F5] px-3 py-2.5">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-[#1B3B2B]">
-                  Individual Farm Management
+                  {lt.farmMgmtTitle}
                 </div>
                 <div className="text-xs text-[#466153]">
                   Top {100 - farmer.peerPercentile}% in village cluster
@@ -109,10 +114,10 @@ export function NeighbourFairSection({
           <div className="flex items-baseline justify-between">
             <div>
               <h3 className="font-serif text-lg font-semibold text-[#1B3B2B]">
-                Peer Yield Benchmark
+                {lt.peerBenchmarkTitle}
               </h3>
               <p className="text-xs text-[#466153]">
-                Quintals / acre · Same soil & rainfall cell
+                {lt.peerBenchmarkSub}
               </p>
             </div>
             <span className="rounded-md border border-[#D4A33A]/50 bg-[#FBF3DF] px-2 py-0.5 font-mono text-[11px] font-medium text-[#8B6413] tabular-nums">
@@ -129,7 +134,8 @@ export function NeighbourFairSection({
                 <CartesianGrid strokeDasharray="3 3" stroke="#DDD7CA" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: "#466153", fontSize: 11, fontFamily: "var(--font-jetbrains)" }}
+                  interval={0}
+                  tick={{ fill: "#466153", fontSize: 10, fontFamily: "var(--font-jetbrains)" }}
                   axisLine={{ stroke: "#DDD7CA" }}
                   tickLine={false}
                 />
@@ -183,10 +189,10 @@ export function NeighbourFairSection({
         <div className="lg:col-span-4 flex flex-col rounded-xl border border-[#DDD7CA] bg-[#F7F4EE] p-5">
           <div>
             <h3 className="font-serif text-lg font-semibold text-[#1B3B2B]">
-              Explainable AI (XAI) Ledger
+              {lt.xaiTitle}
             </h3>
             <p className="text-xs text-[#466153]">
-              Exact point attribution for credit committee audit
+              {lt.xaiSub}
             </p>
           </div>
 

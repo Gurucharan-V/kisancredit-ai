@@ -18,7 +18,7 @@ import {
   buildRepaymentSchedule,
   formatInr,
 } from "@/lib/creditEngine";
-import { LANGUAGES, LocaleCode, TRANSLATIONS } from "@/lib/i18n";
+import { LANGUAGES, LENDER_TRANSLATIONS, LocaleCode, TRANSLATIONS } from "@/lib/i18n";
 import { TopographicBackdrop } from "@/components/TopographicBackdrop";
 import { NeighbourFairSection } from "@/components/NeighbourFairSection";
 import { MonsoonStressSection } from "@/components/MonsoonStressSection";
@@ -58,6 +58,7 @@ export default function HomePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const t = TRANSLATIONS[locale];
+  const lt = LENDER_TRANSLATIONS[locale];
 
   const farmer = useMemo(
     () => FARMERS.find((f) => f.id === selectedFarmerId) ?? FARMERS[0],
@@ -259,8 +260,8 @@ export default function HomePage() {
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <section aria-label="Farmer Profile Selector" className="mb-6">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
-              Active Smallholder Dossier · Select Field Record
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#466153]">
+              {lt.dossierSelectorLabel}
             </span>
             <span className="font-mono text-[11px] text-[#466153] tabular-nums">
               {farmer.acreage} Acres · {farmer.soilType} · Requested{" "}
@@ -371,6 +372,7 @@ export default function HomePage() {
               farmer={farmer}
               liveScore={liveMetrics.liveScore}
               isApproved={liveMetrics.isApproved}
+              locale={locale}
             />
 
             <MonsoonStressSection
@@ -378,12 +380,14 @@ export default function HomePage() {
               rainfallPct={rainfallPct}
               onChangeRainfall={handleChangeRainfall}
               stressResult={stressResult}
+              locale={locale}
             />
 
             <RepaymentSchedulerSection
               farmer={farmer}
               schedule={schedule}
               loanAmount={recommendedLoan}
+              locale={locale}
             />
           </div>
         ) : (
