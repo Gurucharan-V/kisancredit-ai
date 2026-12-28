@@ -90,16 +90,23 @@ export function FarmerCompanionView({
     <div className="space-y-6">
       <section className="rounded-xl border border-[#DDD7CA] bg-[#FBF9F5] p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DDD7CA] pb-5">
-          <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
-              Farmer Companion · {farmer.village}, {farmer.district}
-            </span>
-            <h2 className="mt-1 font-serif text-3xl font-semibold text-[#1B3B2B]">
-              Namaste, {farmer.name}
-            </h2>
-            <p className="mt-0.5 text-sm text-[#466153]">
-              {farmer.acreage} acres · {farmer.crop} ({farmer.season}) · {farmer.irrigationType}
-            </p>
+          <div className="flex items-center gap-4">
+            <img
+              src={farmer.imageUrl}
+              alt={farmer.name}
+              className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl border border-[#DDD7CA] object-cover"
+            />
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#466153]">
+                Farmer Companion · {farmer.village}, {farmer.district}
+              </span>
+              <h2 className="mt-1 font-serif text-3xl font-semibold text-[#1B3B2B]">
+                Namaste, {farmer.name}
+              </h2>
+              <p className="mt-0.5 text-sm text-[#466153]">
+                {farmer.acreage} acres · {farmer.crop} ({farmer.season}) · {farmer.irrigationType}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

@@ -35,6 +35,7 @@ export interface PathAction {
 export interface FarmerProfile {
   id: string;
   name: string;
+  imageUrl: string;
   age: number;
   village: string;
   district: string;
@@ -79,6 +80,7 @@ export const FARMERS: FarmerProfile[] = [
   {
     id: "thanjavur-paddy",
     name: "Muthuvel Selvam",
+    imageUrl: "/images/farmer-paddy.jpg",
     age: 44,
     village: "Kumbakonam North",
     district: "Thanjavur",
@@ -204,6 +206,7 @@ export const FARMERS: FarmerProfile[] = [
   {
     id: "vidarbha-cotton",
     name: "Sunita Deshmukh",
+    imageUrl: "/images/farmer-cotton.jpg",
     age: 39,
     village: "Kalamb",
     district: "Yavatmal (Vidarbha)",
@@ -329,6 +332,7 @@ export const FARMERS: FarmerProfile[] = [
   {
     id: "anantapur-groundnut",
     name: "Raghavendra Naidu",
+    imageUrl: "/images/farmer-paddy.jpg",
     age: 51,
     village: "Kalyandurg",
     district: "Anantapur",
@@ -455,6 +459,7 @@ export const FARMERS: FarmerProfile[] = [
   {
     id: "kolhapur-sugarcane",
     name: "Prakash Patil",
+    imageUrl: "/images/farmland-backdrop.jpg",
     age: 47,
     village: "Shirol",
     district: "Kolhapur",
@@ -568,6 +573,7 @@ export const FARMERS: FarmerProfile[] = [
   {
     id: "ludhiana-wheat",
     name: "Harpreet Kaur Gill",
+    imageUrl: "/images/farmer-wheat.jpg",
     age: 42,
     village: "Jagraon",
     district: "Ludhiana",

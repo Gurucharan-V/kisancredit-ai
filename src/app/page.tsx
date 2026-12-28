@@ -88,7 +88,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F7F4EE] text-[#1B3B2B]">
+    <div className="relative min-h-screen text-[#1B3B2B]">
       <TopographicBackdrop />
 
       <header className="sticky top-0 z-30 border-b border-[#DDD7CA] bg-[#F7F4EE]/95 backdrop-blur-sm">
@@ -190,19 +190,28 @@ export default function HomePage() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-serif text-base font-semibold leading-tight">
-                        {f.name}
-                      </div>
-                      <div
-                        className={`mt-0.5 flex items-center gap-1 text-[11px] ${
-                          selected ? "text-[#F7F4EE]/75" : "text-[#466153]"
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={f.imageUrl}
+                        alt={f.name}
+                        className={`h-10 w-10 shrink-0 rounded-lg object-cover border ${
+                          selected ? "border-[#D4A33A]" : "border-[#DDD7CA]"
                         }`}
-                      >
-                        <MapPin className="h-3 w-3 shrink-0" />
-                        <span>
-                          {f.district}, {f.state}
-                        </span>
+                      />
+                      <div className="min-w-0">
+                        <div className="font-serif text-base font-semibold leading-tight truncate">
+                          {f.name}
+                        </div>
+                        <div
+                          className={`mt-0.5 flex items-center gap-1 text-[11px] truncate ${
+                            selected ? "text-[#F7F4EE]/75" : "text-[#466153]"
+                          }`}
+                        >
+                          <MapPin className="h-3 w-3 shrink-0" />
+                          <span className="truncate">
+                            {f.district}, {f.state}
+                          </span>
+                        </div>
                       </div>
                     </div>
                     <span

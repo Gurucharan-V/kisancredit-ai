@@ -4,10 +4,16 @@ export function TopographicBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-[0.06]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
+      <img
+        src="/images/farmland-backdrop.jpg"
+        alt=""
+        className="h-full w-full object-cover object-center opacity-35 saturate-[0.85]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#F7F4EE]/75 via-[#F7F4EE]/82 to-[#EFEAE0]/90" />
       <svg
-        className="h-full w-full"
+        className="absolute inset-0 h-full w-full opacity-[0.08]"
         viewBox="0 0 1440 900"
         fill="none"
         preserveAspectRatio="xMidYMid slice"
@@ -42,42 +48,6 @@ export function TopographicBackdrop() {
           d="M-80 760C220 710 420 810 680 770C940 730 1090 640 1320 685C1420 705 1470 740 1520 730"
           stroke="#D4A33A"
           strokeWidth="1"
-        />
-        <ellipse
-          cx="1180"
-          cy="210"
-          rx="145"
-          ry="72"
-          transform="rotate(-12 1180 210)"
-          stroke="#1B3B2B"
-          strokeWidth="0.8"
-        />
-        <ellipse
-          cx="1180"
-          cy="210"
-          rx="95"
-          ry="44"
-          transform="rotate(-12 1180 210)"
-          stroke="#1B3B2B"
-          strokeWidth="0.8"
-        />
-        <ellipse
-          cx="260"
-          cy="690"
-          rx="170"
-          ry="84"
-          transform="rotate(8 260 690)"
-          stroke="#1B3B2B"
-          strokeWidth="0.8"
-        />
-        <ellipse
-          cx="260"
-          cy="690"
-          rx="110"
-          ry="50"
-          transform="rotate(8 260 690)"
-          stroke="#1B3B2B"
-          strokeWidth="0.8"
         />
       </svg>
     </div>
